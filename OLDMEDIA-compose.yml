@@ -1,0 +1,298 @@
+--
+services:
+
+#####################################
+# PROWLARR # Indexer
+#####################################
+
+  prowlarr:
+    image: lscr.io/linuxserver/prowlarr:latest
+    container_name: prowlarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Prowlarr/config:/config
+    restart: always
+
+#####################################
+# FLARESOLVERR # im a human
+#####################################
+
+  flaresolverr:
+    image: ghcr.io/flaresolverr/flaresolverr:latest
+    container_name: flaresolverr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - LOG_LEVEL=info
+      - LOG_HTML=false
+      - CAPTCHA_SOLVER=none
+      - TZ=America/Chicago
+    restart: always
+
+#####################################
+# RADARR # Movies
+#####################################
+
+  radarr:
+    image: lscr.io/linuxserver/radarr:latest
+    container_name: radarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Radarr/config:/config
+      - /mnt/MediaVault/data:/data
+    restart: always
+
+####################################
+# SONARR # Tv
+#####################################
+
+  sonarr:
+    image: lscr.io/linuxserver/sonarr:latest
+    container_name: sonarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Sonarr/config:/config
+      - /mnt/MediaVault/data:/data
+    restart: always
+
+#####################################
+# BAZARR # Subtitles
+#####################################
+
+  bazarr:
+    image: lscr.io/linuxserver/bazarr:latest
+    container_name: bazarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Bazarr/config:/config
+      - /mnt/MediaVault/data/media:/data/media
+    restart: always
+
+#####################################
+# LIDARR # Music
+#####################################
+
+  lidarr:
+    image: lscr.io/linuxserver/lidarr:latest
+    container_name: lidarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Lidarr/config:/config
+      - /mnt/MediaVault/data:/data
+    restart: always
+
+#####################################
+# KAPOWARR # Manga
+#####################################
+
+  kapowarr:
+    container_name: kapowarr
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    image: mrcas/kapowarr:latest
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Kapowarr/config:/config
+      - /mnt/MediaVault/data:/data
+    restart: always
+
+#####################################
+# QBITTORRENT
+#####################################
+
+  qbittorrent:
+    image: lscr.io/linuxserver/qbittorrent:latest
+    container_name: qbittorrent
+    network_mode: "service:gluetun"
+    depends_on:
+      gluetun:
+        condition: service_healthy
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+      - WEBUI_PORT=8080
+      - TORRENTING_PORT=6881
+    volumes:
+      - /AppData/Qbittorrent/config:/config
+      - /mnt/MediaVault/data/torrents:/data/torrents
+    restart: always
+
+#####################################
+# JELLYFIN #Netfix
+#####################################
+
+  jellyfin:
+    image: lscr.io/linuxserver/jellyfin:latest
+    container_name: jellyfin
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Jellyfin/config:/config
+      - /mnt/MediaVault/data/media:/data/media
+    ports:
+      # - 8096:8096
+      - 8920:8920 #optional
+      - 7359:7359/udp #optional
+      - 1900:1900/udp #optional
+    restart: always
+    networks:
+      - proxy
+
+#####################################
+# JELLYSEERR #Netfix requester
+#####################################
+
+  jellyseerr:
+    image: fallenbagel/jellyseerr:latest
+    container_name: jellyseerr
+    environment:
+      - LOG_LEVEL=debug
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    #ports:
+      # - 5055:5055
+    volumes:
+      - /AppData/Jellyseerr/config:/app/config
+    restart: always
+    networks:
+      - proxy
+
+#####################################
+# KAVITA #mangakakalot
+#####################################
+
+  kavita:
+    image: lscr.io/linuxserver/kavita:latest
+    container_name: kavita
+    environment:
+      - PUID=1000
+      - PGID=1000
+      - TZ=America/Chicago
+    volumes:
+      - /AppData/Kavita/config:/config
+      - /mnt/MediaVault/data/media:/data/media
+   # ports:
+      # - 5000:5000
+    restart: always
+    networks:
+      - proxy
+
+#####################################
+# UNPACKERR #unzip/7zip
+#####################################
+
+  unpackerr:
+    image: golift/unpackerr
+    container_name: unpackerr
+    network_mode: "service:gluetun"
+    volumes:
+      - /mnt/MediaVault/Data/torrents:/data/torrents
+      - /AppData/Unpackerr/config:/config
+    user: 1000:1000
+    environment:
+      - TZ=America/Chicago
+      - UN_LOG_FILE=/data/torrents/unpackerr.log
+      - UN_SONARR_0_URL=http://localhost:8989
+      - UN_SONARR_0_API_KEY=ed58a8da37214fa2bcad9c3635fd829e
+      - UN_SONARR_0_PATHS_0=/data/torrents
+      - UN_RADARR_0_URL=http://localhost:7878
+      - UN_RADARR_0_API_KEY=aa9cfc8da71f493cba08a52213467cfb
+      - UN_RADARR_0_PATHS_0=/data/torrents
+      - UN_LIDARR_0_URL=http://localhost:8686
+      - UN_LIDARR_0_API_KEY=6bb037210b5b47689c561b680c4dc53c
+      - UN_LIDARR_0_PATHS_0=/data/torrents
+      - UN_WHISPARR_0_URL=http://localhost:6969
+      - UN_WHISPARR_0_API_KEY=dacb6c6824f04e5483ef432dee3f1779
+      - UN_WHISPARR_0_PATHS_0=/data/torrents
+      # - UN_KAPOWARR_0_URL=http://localhost:5656
+      # - UN_KAPOWARR_0_API_KEY=your_key
+      # - UN_KAPOWARR_0_PATHS_0=/data/torrents
+    restart: always
+
+####################################
+# GLUETUN # vpn
+#####################################
+
+  gluetun:
+    image: qmcgaw/gluetun
+    container_name: gluetun
+    ports:
+      - 9696:9696     # prowlarr
+      - 7878:7878     # radarr
+      - 8989:8989     # sonarr
+      - 6767:6767     # bazarr
+      - 8686:8686     # lidarr
+      - 5656:5656     # kapowarr
+      - 6969:6969     # whisparr
+      - 8080:8080     # qbittorrent
+      - 6881:6881     # qbittorrent
+      - 6881:6881/udp # qbittorrent
+      - 8191:8191     # flaresolverr
+    cap_add:
+      - NET_ADMIN
+    devices:
+      - /dev/net/tun:/dev/net/tun
+    environment:
+      - VPN_SERVICE_PROVIDER=protonvpn
+      - VPN_TYPE=wireguard
+      - WIREGUARD_PRIVATE_KEY=YLtUf7BWSKYTpP0cYdoRt/BvBsBeSq5Ouhmz>
+      - WIREGUARD_ADDRESSES=10.2.0.2/32
+      - SERVER_COUNTRIES=Netherlands
+      - TZ=America/Chicago
+      - UPDATER_PERIOD=24h
+    healthcheck:
+      test: ["CMD", "/gluetun-entrypoint", "healthcheck"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    restart: always
+networks:
+  proxy:
+    external: true
